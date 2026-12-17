@@ -35,7 +35,26 @@ export type ConvertRequest = {
 type ReadyMessage = { token: string; type: "ready"; analysis: HtmlAnalysis };
 type FrameMessage = { token: string; type: "frame"; index: number; bitmap: ImageBitmap };
 type ErrorMessage = { token: string; type: "error"; message: string; index?: number };
-type ChildMessage = ReadyMessage | FrameMessage | ErrorMessage;
+type NeedSnapdomMessage = { token: string; type: "need-snapdom" };
+type ChildMessage = ReadyMessage | FrameMessage | ErrorMessage | NeedSnapdomMessage;
+
+let snapdomSourcePromise: Promise<string> | null = null;
+function loadSnapdomSource(): Promise<string> {
+  if (!snapdomSourcePromise) {
+    snapdomSourcePromise = fetch("/vendor/snapdom.mjs")
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to fetch /vendor/snapdom.mjs (HTTP ${res.status}).`);
+        }
+        return res.text();
+      })
+      .catch((err) => {
+        snapdomSourcePromise = null;
+        throw err;
+      });
+  }
+  return snapdomSourcePromise;
+}
 
 const FALLBACK_NOTE =
   "Native H.264 encoding is unavailable in this browser. The FFmpeg fallback is slower. Resolution, frame rate, and frame count stay exactly as selected.";
@@ -232,6 +251,17 @@ async function openCapture(
     if (event.source !== iframe.contentWindow) return;
     const data = event.data as ChildMessage | undefined;
     if (!data || data.token !== token) return;
+    if (data.type === "need-snapdom") {
+      void loadSnapdomSource()
+        .then((code) => {
+          if (!closed) iframe.contentWindow?.postMessage({ token, type: "snapdom-source", code }, "*");
+        })
+        .catch((err: unknown) => {
+          const message = err instanceof Error ? err.message : "Failed to load the frame renderer.";
+          if (!closed) iframe.contentWindow?.postMessage({ token, type: "snapdom-error", message }, "*");
+        });
+      return;
+    }
     if (data.type === "ready") {
       const analysis = data.analysis;
       const width = Math.round(analysis.width);
