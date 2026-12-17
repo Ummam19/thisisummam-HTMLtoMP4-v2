@@ -653,7 +653,10 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
   min-height: 418px;
+  max-height: 460px;
+  overflow: hidden;
 }
 
 .panel-head {
@@ -684,8 +687,13 @@
 }
 
 .preview-fit {
-  flex: 1;
+  position: relative;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
   min-height: 280px;
+  height: 320px;
+  max-height: 320px;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -693,6 +701,8 @@
 
 .preview-slot {
   position: relative;
+  max-width: 100%;
+  max-height: 100%;
   overflow: hidden;
   border-radius: 12px;
   background: var(--bg);
@@ -869,6 +879,8 @@
 
   .preview-fit {
     min-height: 220px;
+    height: 240px;
+    max-height: 240px;
   }
 
   .drop-title,
