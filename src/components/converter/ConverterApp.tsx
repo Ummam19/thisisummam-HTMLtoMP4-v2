@@ -5,7 +5,6 @@ import {
   Moon,
   Pause,
   Play,
-  RotateCcw,
   Sun,
   X,
 } from "lucide-react";
@@ -599,7 +598,6 @@ export function ConverterApp() {
                 </button>
               ) : null}
               <button type="button" className="format-btn" onClick={resetSettings}>
-                <RotateCcw />
                 Reset
               </button>
             </div>
