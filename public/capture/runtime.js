@@ -5,11 +5,6 @@
   var mode = script && script.dataset && script.dataset.mode === "live" ? "live" : "capture";
   var hintW = Number((script && script.dataset && script.dataset.hintW) || 0);
   var hintH = Number((script && script.dataset && script.dataset.hintH) || 0);
-  var snapdomUrl =
-    (script && script.dataset && script.dataset.snapdomUrl) ||
-    (script && script.src
-      ? new URL("/vendor/snapdom.mjs", script.src).href
-      : "/vendor/snapdom.mjs");
   if (script) {
     script.removeAttribute("data-token");
     script.removeAttribute("data-snapdom-url");
@@ -118,20 +113,55 @@
   };
 
   var snapdomPromise = null;
-  function loadSnapdom() {
-    if (snapdom) return Promise.resolve(snapdom);
-    if (!snapdomPromise) {
-      snapdomPromise = import(snapdomUrl)
+  var snapdomWaiters = [];
+  var requestedSnapdom = false;
+
+  function resolveSnapdomWaiters(promise) {
+    var list = snapdomWaiters.splice(0, snapdomWaiters.length);
+    for (var i = 0; i < list.length; i += 1) {
+      list[i].resolve(promise);
+    }
+  }
+
+  function rejectSnapdomWaiters(err) {
+    var list = snapdomWaiters.splice(0, snapdomWaiters.length);
+    for (var i = 0; i < list.length; i += 1) {
+      list[i].reject(err);
+    }
+  }
+
+  function installSnapdomSource(code) {
+    if (snapdom) return;
+    try {
+      var blob = new Blob([code], { type: "text/javascript" });
+      var url = URL.createObjectURL(blob);
+      snapdomPromise = import(url)
         .then(function (mod) {
+          URL.revokeObjectURL(url);
           snapdom = mod.snapdom;
           return snapdom;
         })
         .catch(function (err) {
+          URL.revokeObjectURL(url);
           snapdomPromise = null;
           throw new Error((err && err.message) || "The frame renderer failed to load.");
         });
+      resolveSnapdomWaiters(snapdomPromise);
+    } catch (err) {
+      rejectSnapdomWaiters(new Error((err && err.message) || "The frame renderer failed to initialize."));
     }
-    return snapdomPromise;
+  }
+
+  function loadSnapdom() {
+    if (snapdom) return Promise.resolve(snapdom);
+    if (snapdomPromise) return snapdomPromise;
+    return new Promise(function (resolve, reject) {
+      snapdomWaiters.push({ resolve: resolve, reject: reject });
+      if (!requestedSnapdom) {
+        requestedSnapdom = true;
+        post({ type: "need-snapdom" });
+      }
+    });
   }
 
   function post(message, transfer) {
@@ -417,7 +447,12 @@
     if (event.source !== parent) return;
     var data = event.data;
     if (!data || data.token !== token) return;
-    if (data.type === "capture") captureAt(Number(data.time) || 0, data.index);
+    if (data.type === "snapdom-source" && typeof data.code === "string") {
+      installSnapdomSource(data.code);
+    } else if (data.type === "snapdom-error") {
+      requestedSnapdom = false;
+      rejectSnapdomWaiters(new Error(data.message || "The frame renderer failed to load."));
+    } else if (data.type === "capture") captureAt(Number(data.time) || 0, data.index);
     else if (data.type === "pause") setPaused(true);
     else if (data.type === "play") setPaused(false);
     else if (data.type === "remeasure" && booted) postReady();
