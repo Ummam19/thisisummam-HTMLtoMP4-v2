@@ -94,12 +94,12 @@ export async function buildSrcdoc(opts: {
       ? window.location.origin
       : "";
   const script = doc.createElement("script");
-  script.src = origin ? new URL("/capture/runtime.js", origin).href : "/capture/runtime.js";
+  script.src = origin ? new URL("/htmltomp4/capture/runtime.js", origin).href : "/htmltomp4/capture/runtime.js";
   script.dataset.token = opts.token;
   script.dataset.mode = opts.mode;
   script.dataset.snapdomUrl = origin
-    ? new URL("/vendor/snapdom.mjs", origin).href
-    : "/vendor/snapdom.mjs";
+    ? new URL("/htmltomp4/vendor/snapdom.mjs", origin).href
+    : "/htmltomp4/vendor/snapdom.mjs";
   if (inspection.guessedWidth && inspection.guessedHeight) {
     script.dataset.hintW = String(inspection.guessedWidth);
     script.dataset.hintH = String(inspection.guessedHeight);
