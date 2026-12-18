@@ -253,7 +253,7 @@ export function ConverterApp() {
 
   async function loadSample() {
     setError(null);
-    const response = await fetch("/samples/aurora.html");
+    const response = await fetch("/htmltomp4/samples/aurora.html");
     if (!response.ok) {
       setError("The sample animation could not be loaded.");
       return;
