@@ -169,6 +169,7 @@ function captureCorsPlugin(): Plugin {
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
 export default defineConfig(({ command, isPreview }) => ({
+  base: "/htmltomp4/",
   server: {
     host: "0.0.0.0",
     port: 8080,
