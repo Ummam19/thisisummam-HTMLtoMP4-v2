@@ -71,10 +71,6 @@ const ASPECTS: { id: AspectId; label: string }[] = [
   { id: "custom", label: "Custom" },
 ];
 
-function stageIndex(stage: StageId): number {
-  return STAGES.findIndex((item) => item.id === stage);
-}
-
 export function ConverterApp() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [source, setSource] = useState<SourceFile | null>(null);
@@ -605,17 +601,27 @@ export function ConverterApp() {
           </p>
           {progress.detail ? <p className={progress.stage === "error" ? "setting-note is-error" : "setting-note"}>{progress.detail}</p> : null}
           <div className="badges">
-            {STAGES.map((item) => {
-              const current = stageIndex(progress.stage);
-              const mine = stageIndex(item.id);
-              const done = current > mine || progress.stage === "completed";
+            {(() => {
+              const activeStage = STAGES.find((item) => item.id === progress.stage);
+              if (!activeStage) {
+                return (
+                  <span className="badge">
+                    {progress.stage === "cancelled"
+                      ? "Cancelled"
+                      : progress.stage === "error"
+                        ? "Could not finish"
+                        : "Working"}
+                  </span>
+                );
+              }
+              const done = progress.stage === "completed";
               return (
-                <span key={item.id} className={done || progress.stage === item.id ? "badge" : "badge"}>
-                  {done ? "● " : progress.stage === item.id ? "▸ " : ""}
-                  {item.label}
+                <span className="badge">
+                  {done ? "● " : "▸ "}
+                  {activeStage.label}
                 </span>
               );
-            })}
+            })()}
           </div>
         </section>
       ) : null}
