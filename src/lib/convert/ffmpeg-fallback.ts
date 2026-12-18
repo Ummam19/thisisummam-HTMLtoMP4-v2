@@ -31,9 +31,9 @@ export class FfmpegEncoder {
       this.logs.push(message);
       if (this.logs.length > 40) this.logs.shift();
     });
-    const workerURL = new URL("/vendor/ffmpeg/worker.js", window.location.href).href;
-    const coreURL = new URL("/vendor/ffmpeg-core/ffmpeg-core.js", window.location.href).href;
-    const wasmURL = new URL("/vendor/ffmpeg-core/ffmpeg-core.wasm", window.location.href).href;
+    const workerURL = new URL("/htmltomp4/vendor/ffmpeg/worker.js", window.location.href).href;
+    const coreURL = new URL("/htmltomp4/vendor/ffmpeg-core/ffmpeg-core.js", window.location.href).href;
+    const wasmURL = new URL("/htmltomp4/vendor/ffmpeg-core/ffmpeg-core.wasm", window.location.href).href;
     try {
       await ffmpeg.load(
         { classWorkerURL: workerURL, coreURL, wasmURL },
