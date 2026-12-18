@@ -41,7 +41,7 @@ type ChildMessage = ReadyMessage | FrameMessage | ErrorMessage | NeedSnapdomMess
 let snapdomSourcePromise: Promise<string> | null = null;
 function loadSnapdomSource(): Promise<string> {
   if (!snapdomSourcePromise) {
-    snapdomSourcePromise = fetch("/vendor/snapdom.mjs")
+    snapdomSourcePromise = fetch("/htmltomp4/vendor/snapdom.mjs")
       .then((res) => {
         if (!res.ok) {
           throw new Error(`Failed to fetch /vendor/snapdom.mjs (HTTP ${res.status}).`);
