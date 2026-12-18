@@ -7,6 +7,7 @@ export function getRouter() {
   return createRouter({
     routeTree,
     basepath: "/htmltomp4",
+    trailingSlash: "never",
     rewrite: previewPathRewrite(),
     defaultErrorComponent: AppErrorComponent,
   });
