@@ -1,6 +1,7 @@
 {
   "installCommand": "npm install --omit=dev --no-audit --no-fund",
   "rewrites": [
+    { "source": "/htmltomp4/assets/:path*", "destination": "/assets/:path*" },
     { "source": "/htmltomp4/vendor/:path*", "destination": "/vendor/:path*" },
     { "source": "/htmltomp4/capture/:path*", "destination": "/capture/:path*" },
     { "source": "/htmltomp4/samples/:path*", "destination": "/samples/:path*" },
