@@ -2,7 +2,25 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
+import { useEffect } from "react";
 
+function ClickSound() {
+  useEffect(() => {
+    const audio = new Audio(`${import.meta.env.BASE_URL}click.mp3`);
+    audio.preload = "auto";
+
+    const handleClick = () => {
+      const sound = audio.cloneNode(true) as HTMLAudioElement;
+      sound.volume = audio.volume;
+      sound.play().catch(() => {});
+    };
+
+    document.addEventListener("click", handleClick, true);
+    return () => document.removeEventListener("click", handleClick, true);
+  }, []);
+
+  return null;
+}
 const APP_NAME = "thisisummam";
 
 export const Route = createRootRoute({
@@ -31,6 +49,7 @@ export const Route = createRootRoute({
         <HeadContent />
       </head>
       <body>
+        <ClickSound />
         <PreviewHostBridge />
         <AuthProvider>
           <Outlet />
